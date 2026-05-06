@@ -26,3 +26,15 @@ Simple quiz game. Shows you a monument, asks a question, gives 4 options. Timer 
 - Material 3 for components
 
 ## Project Structure
+app/src/main/java/com/tunisia/heritagequest/
+├── MainActivity.kt
+├── data/
+│ ├── model/ (Question, Category, Difficulty)
+│ ├── repository/ (QuizRepository interface + impl)
+│ ├── datasource/ (MemoryQuizDataSource - hardcoded questions)
+│ └── local/ (SettingsManager for DataStore)
+├── presentation/
+│ ├── screens/ (Splash, MainMenu, Category, Settings, Quiz, Results)
+│ ├── navigation/ (NavGraph + Destinations)
+│ └── theme/ (Colors, Typography, Material theme)
+└── utils/ (Constants)
