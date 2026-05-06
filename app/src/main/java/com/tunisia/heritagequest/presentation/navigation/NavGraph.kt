@@ -36,7 +36,7 @@ fun NavGraph(
             MainMenuScreen(navController)
         }
         composable(Destinations.Category.route) {
-            CategorySelectionScreen(navController)
+            CategorySelectionScreen(navController, settingsManager)
         }
         composable(Destinations.Settings.route) {
             DifficultySettingsScreen(navController, settingsViewModel)

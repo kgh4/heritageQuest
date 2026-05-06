@@ -47,6 +47,26 @@ object MemoryQuizDataSource {
             imageResId = R.drawable.dougga,
             points = 5
         ),
+        Question(
+            id = 13,
+            monumentName = "Sbeitla",
+            questionText = "Which Roman site in Tunisia is known for its three temples dedicated to Jupiter, Juno, and Minerva?",
+            correctAnswer = "Sbeitla",
+            options = listOf("Dougga", "Sbeitla", "Carthage", "El Jem"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.sbeitla,
+            points = 5
+        ),
+        Question(
+            id = 14,
+            monumentName = "Carthage Amphitheater",
+            questionText = "The Roman amphitheater of Carthage could hold approximately how many spectators?",
+            correctAnswer = "30,000",
+            options = listOf("10,000", "20,000", "30,000", "40,000"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.carthage_port,
+            points = 5
+        ),
 
         // ==================== MEDIUM (10 points each) ====================
         Question(
@@ -89,6 +109,26 @@ object MemoryQuizDataSource {
             imageResId = R.drawable.zaghouan_acqueduct,
             points = 10
         ),
+        Question(
+            id = 15,
+            monumentName = "Dougga Theater",
+            questionText = "The theater of Dougga is one of the best preserved in Africa. How many seats does it have?",
+            correctAnswer = "3,500",
+            options = listOf("1,500", "2,500", "3,500", "4,500"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.dougga,
+            points = 10
+        ),
+        Question(
+            id = 16,
+            monumentName = "Zaghouan Aqueduct",
+            questionText = "How long is the Zaghouan Aqueduct?",
+            correctAnswer = "132 km",
+            options = listOf("82 km", "102 km", "132 km", "162 km"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.zaghouan_acqueduct,
+            points = 10
+        ),
 
         // ==================== HARD (15 points each) ====================
         Question(
@@ -127,6 +167,26 @@ object MemoryQuizDataSource {
             questionText = "The Roman mosaic 'The Triumph of Neptune' can be found in which Tunisian museum?",
             correctAnswer = "Bardo Museum",
             options = listOf("Bardo Museum", "Carthage Museum", "Sousse Museum", "El Jem Museum"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.bardo_museum,
+            points = 15
+        ),
+        Question(
+            id = 17,
+            monumentName = "El Jem Walls",
+            questionText = "What is the height of the walls of El Jem Amphitheater?",
+            correctAnswer = "36 meters",
+            options = listOf("26 m", "36 m", "46 m", "56 m"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.thysdrus,
+            points = 15
+        ),
+        Question(
+            id = 18,
+            monumentName = "Bardo Mosaics",
+            questionText = "The Bardo Museum houses the largest collection of Roman mosaics in the world. How many mosaics does it have?",
+            correctAnswer = "Over 1,000",
+            options = listOf("500", "800", "Over 1,000", "1,500"),
             difficulty = Difficulty.HARD,
             imageResId = R.drawable.bardo_museum,
             points = 15

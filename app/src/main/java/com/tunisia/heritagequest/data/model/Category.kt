@@ -9,7 +9,7 @@ data class Category(
 
 object Categories {
     val all = listOf(
-        Category("roman", "Roman Heritage", 12, true),
+        Category("roman", "Roman Heritage", 18, true),
         Category("islamic", "Islamic Era", 0, false),
         Category("punic", "Punic Carthage", 0, false),
         Category("modern", "Modern History", 0, false),
