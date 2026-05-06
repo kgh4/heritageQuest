@@ -21,10 +21,10 @@ fun ResultsScreen(
     val percentage = if (total > 0) (score.toFloat() / total * 100).toInt() else 0
     
     val (message, icon) = when {
-        percentage >= 90 -> "🏆 Excellent! Heritage Expert!" to "🌟"
-        percentage >= 70 -> "🎉 Great job! Well done!" to "👏"
-        percentage >= 50 -> "👍 Good! Keep learning!" to "📖"
-        else -> "📚 Keep exploring Tunisian heritage!" to "🔍"
+        percentage >= 90 -> " Excellent! Heritage Expert!" to "🌟"
+        percentage >= 70 -> "Great job! Well done!" to "👏"
+        percentage >= 50 -> " Good! Keep learning!" to "📖"
+        else -> " Keep exploring Tunisian heritage!" to "🔍"
     }
 
     Column(

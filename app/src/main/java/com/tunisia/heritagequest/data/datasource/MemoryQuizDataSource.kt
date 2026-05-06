@@ -1,24 +1,144 @@
 package com.tunisia.heritagequest.data.datasource
 
+import com.tunisia.heritagequest.R
 import com.tunisia.heritagequest.data.model.Difficulty
 import com.tunisia.heritagequest.data.model.Question
 
 object MemoryQuizDataSource {
     val romanQuestions = listOf(
-        // Easy
-        Question(1, "El Jem Amphitheatre", "In which city is this famous Roman amphitheatre located?", "El Jem", listOf("El Jem", "Sousse", "Carthage", "Kairouan"), Difficulty.EASY),
-        Question(2, "Antonine Baths", "These Roman baths are located in which ancient city?", "Carthage", listOf("Dougga", "Carthage", "Utica", "Sbeitla"), Difficulty.EASY),
-        Question(3, "Dougga Capitol", "Which Roman deity was the Capitol primarily dedicated to?", "Jupiter", listOf("Jupiter", "Mars", "Venus", "Neptune"), Difficulty.EASY),
-        Question(4, "Sbeitla", "How many main temples are in the Capitol of Sbeitla?", "Three", listOf("One", "Two", "Three", "Four"), Difficulty.EASY),
-        // Medium
-        Question(5, "El Jem Amphitheatre", "What was the approximate seating capacity of this amphitheatre?", "35,000", listOf("10,000", "20,000", "35,000", "50,000"), Difficulty.MEDIUM),
-        Question(6, "Dougga Theatre", "In which century was the Dougga Theatre built?", "2nd Century AD", listOf("1st Century BC", "1st Century AD", "2nd Century AD", "3rd Century AD"), Difficulty.MEDIUM),
-        Question(7, "Uthina (Oudna)", "The Great Baths of Oudna were built during whose reign?", "Hadrian", listOf("Augustus", "Hadrian", "Trajan", "Nero"), Difficulty.MEDIUM),
-        Question(8, "Bulla Regia", "What is unique about the Roman villas in Bulla Regia?", "Underground floors", listOf("Gold walls", "Underground floors", "No roofs", "Built on water"), Difficulty.MEDIUM),
-        // Hard
-        Question(9, "Thugga", "What was the ancient Punic-Libyan name for Dougga?", "TBGG", listOf("Carthage", "TBGG", "Hadrumetum", "Hippo Regius"), Difficulty.HARD),
-        Question(10, "Makthar", "What building was originally a gymnasium for the 'Juvenes'?", "Schola Juventutis", listOf("Capitol", "Schola Juventutis", "Trajan Arch", "Baths"), Difficulty.HARD),
-        Question(11, "Haïdra", "Which Roman Legion was headquartered here in the 1st century AD?", "Legio III Augusta", listOf("Legio X", "Legio III Augusta", "Legio V", "Legio IX"), Difficulty.HARD),
-        Question(12, "Zaghouan Aqueduct", "Which Emperor commissioned the 132km aqueduct to Carthage?", "Hadrian", listOf("Septimius", "Caracalla", "Hadrian", "Marcus"), Difficulty.HARD)
+        // ==================== EASY (5 points each) ====================
+        Question(
+            id = 1,
+            monumentName = "El Jem Amphitheater",
+            questionText = "Which monument is the largest Roman amphitheater in North Africa?",
+            correctAnswer = "El Jem Amphitheater",
+            options = listOf("El Jem Amphitheater", "Carthage", "Dougga", "Sbeitla"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.thysdrus,
+            points = 5
+        ),
+        Question(
+            id = 2,
+            monumentName = "Carthage Ruins",
+            questionText = "Which city was the capital of the Roman province of Africa?",
+            correctAnswer = "Carthage",
+            options = listOf("Carthage", "Dougga", "El Jem", "Sousse"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.carthage_port,
+            points = 5
+        ),
+        Question(
+            id = 3,
+            monumentName = "Antonine Baths",
+            questionText = "The Antonine Baths are located in which ancient city?",
+            correctAnswer = "Carthage",
+            options = listOf("Dougga", "Carthage", "El Jem", "Sbeitla"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.antonine_baths,
+            points = 5
+        ),
+        Question(
+            id = 4,
+            monumentName = "Dougga Capitol",
+            questionText = "Which Roman site in Tunisia is known for its well-preserved Capitol?",
+            correctAnswer = "Dougga",
+            options = listOf("Carthage", "El Jem", "Dougga", "Sbeitla"),
+            difficulty = Difficulty.EASY,
+            imageResId = R.drawable.dougga,
+            points = 5
+        ),
+
+        // ==================== MEDIUM (10 points each) ====================
+        Question(
+            id = 5,
+            monumentName = "El Jem Interior",
+            questionText = "What was the capacity of the El Jem Amphitheater?",
+            correctAnswer = "35,000 spectators",
+            options = listOf("15,000 spectators", "25,000 spectators", "35,000 spectators", "50,000 spectators"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.el_jem_interior,
+            points = 10
+        ),
+        Question(
+            id = 6,
+            monumentName = "Punic Ports",
+            questionText = "The Punic ports of Carthage were primarily used for what purpose?",
+            correctAnswer = "Military navy",
+            options = listOf("Trade commerce", "Military navy", "Fishing industry", "Passenger transport"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.carthage_port,
+            points = 10
+        ),
+        Question(
+            id = 7,
+            monumentName = "Septimius Severus",
+            questionText = "Which Roman emperor was born in Leptis Magna but greatly influenced Tunisian heritage?",
+            correctAnswer = "Septimius Severus",
+            options = listOf("Augustus", "Trajan", "Septimius Severus", "Hadrian"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.septimius_severus,
+            points = 10
+        ),
+        Question(
+            id = 8,
+            monumentName = "Zaghouan Aqueduct",
+            questionText = "The Zaghouan Aqueduct supplied water to which ancient city?",
+            correctAnswer = "Carthage",
+            options = listOf("Dougga", "El Jem", "Carthage", "Sbeitla"),
+            difficulty = Difficulty.MEDIUM,
+            imageResId = R.drawable.zaghouan_acqueduct,
+            points = 10
+        ),
+
+        // ==================== HARD (15 points each) ====================
+        Question(
+            id = 9,
+            monumentName = "El Jem Detail",
+            questionText = "What unique architectural feature distinguishes El Jem from the Roman Colosseum?",
+            correctAnswer = "Better preserved underground chambers",
+            options = listOf("Larger arena", "Better preserved underground chambers", "Higher walls", "More entrances"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.el_jem_interior,
+            points = 15
+        ),
+        Question(
+            id = 10,
+            monumentName = "Capitol of Dougga",
+            questionText = "The Capitol of Dougga is dedicated to which three Roman gods?",
+            correctAnswer = "Jupiter, Juno, Minerva",
+            options = listOf("Mars, Venus, Apollo", "Jupiter, Juno, Minerva", "Neptune, Pluto, Ceres", "Bacchus, Mercury, Diana"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.dougga,
+            points = 15
+        ),
+        Question(
+            id = 11,
+            monumentName = "Thysdrus",
+            questionText = "What was the original name of El Jem Amphitheater during Roman times?",
+            correctAnswer = "Thysdrus",
+            options = listOf("Thysdrus", "Hadrumetum", "Carthago", "Thugga"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.thysdrus,
+            points = 15
+        ),
+        Question(
+            id = 12,
+            monumentName = "Bardo Museum",
+            questionText = "The Roman mosaic 'The Triumph of Neptune' can be found in which Tunisian museum?",
+            correctAnswer = "Bardo Museum",
+            options = listOf("Bardo Museum", "Carthage Museum", "Sousse Museum", "El Jem Museum"),
+            difficulty = Difficulty.HARD,
+            imageResId = R.drawable.bardo_museum,
+            points = 15
+        )
     )
+
+    // Helper Functions
+    fun getRomanQuestions(difficulty: Difficulty): List<Question> {
+        return romanQuestions.filter { it.difficulty == difficulty }
+    }
+
+    fun getRomanCount(): Int = romanQuestions.size
+
+    fun getAllRomanQuestions(): List<Question> = romanQuestions
 }

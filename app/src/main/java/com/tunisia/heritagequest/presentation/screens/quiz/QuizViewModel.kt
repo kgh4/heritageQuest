@@ -36,27 +36,31 @@ class QuizViewModel(
     val uiState: StateFlow<QuizState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
+    private var quizJob: Job? = null
 
     init {
         startQuiz()
     }
 
-    private fun startQuiz() {
-        viewModelScope.launch {
-            val timerEnabled = settingsManager.timerEnabled.first()
-            val selectedDifficulty = settingsManager.difficulty.first()
+    fun startQuiz(difficulty: Difficulty? = null, timerEnabled: Boolean? = null) {
+        quizJob?.cancel()
+        quizJob = viewModelScope.launch {
+            val actualTimerEnabled = timerEnabled ?: settingsManager.timerEnabled.first()
+            val selectedDifficulty = difficulty ?: settingsManager.difficulty.first()
             
             repository.getQuestions(categoryId).collect { allQuestions ->
-                // Filter questions based on selected difficulty if needed, 
-                // but the requirement says "answer 12 questions". 
-                // We'll use all 12 Roman questions as the set.
+                // Filter questions based on selected difficulty and shuffle them
                 val questions = allQuestions
+                    .filter { it.difficulty == selectedDifficulty }
+                    .shuffled()
+                    .take(4)
+
                 _uiState.value = QuizState(
                     questions = questions,
                     currentQuestion = questions.firstOrNull(),
-                    isTimerEnabled = timerEnabled
+                    isTimerEnabled = actualTimerEnabled
                 )
-                if (timerEnabled) startTimer()
+                if (actualTimerEnabled) startTimer()
             }
         }
     }
@@ -113,6 +117,7 @@ class QuizViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        quizJob?.cancel()
         timerJob?.cancel()
     }
 }
