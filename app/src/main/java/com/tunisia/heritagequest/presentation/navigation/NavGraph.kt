@@ -1,59 +1,53 @@
 package com.tunisia.heritagequest.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.tunisia.heritagequest.data.local.SettingsManager
+import com.tunisia.heritagequest.data.repository.QuizRepository
+import com.tunisia.heritagequest.presentation.screens.category.CategorySelectionScreen
 import com.tunisia.heritagequest.presentation.screens.mainmenu.MainMenuScreen
-import com.tunisia.heritagequest.presentation.screens.quiz.*
+import com.tunisia.heritagequest.presentation.screens.quiz.GameScreen
 import com.tunisia.heritagequest.presentation.screens.results.ResultsScreen
 import com.tunisia.heritagequest.presentation.screens.settings.DifficultySettingsScreen
 import com.tunisia.heritagequest.presentation.screens.settings.SettingsViewModel
 import com.tunisia.heritagequest.presentation.screens.splash.SplashScreen
-import com.tunisia.heritagequest.presentation.screens.category.CategoryScreen
 
 @Composable
-fun NavGraph(navController: NavHostController) {
-    val quizViewModel: QuizViewModel = viewModel()
-    val settingsViewModel: SettingsViewModel = viewModel()
-    
-    val difficulty by settingsViewModel.difficulty.collectAsState()
-    val timerEnabled by settingsViewModel.timerEnabled.collectAsState()
+fun NavGraph(
+    navController: NavHostController,
+    settingsManager: SettingsManager,
+    repository: QuizRepository
+) {
+    val settingsViewModel = remember { SettingsViewModel(settingsManager) }
 
-    NavHost(navController = navController, startDestination = Destinations.Splash.route) {
-        composable(Destinations.Splash.route) { 
-            SplashScreen(navController) 
+    NavHost(
+        navController = navController,
+        startDestination = Destinations.Splash.route
+    ) {
+        composable(Destinations.Splash.route) {
+            SplashScreen(navController)
         }
-        
-        composable(Destinations.MainMenu.route) { 
-            MainMenuScreen(navController) 
+        composable(Destinations.MainMenu.route) {
+            MainMenuScreen(navController)
         }
-        
-        composable(Destinations.Settings.route) { 
-            DifficultySettingsScreen(navController, settingsViewModel) 
-        }
-        
         composable(Destinations.Category.route) {
-            CategoryScreen(
-                navController = navController,
-                quizViewModel = quizViewModel,
-                difficulty = difficulty,
-                timerEnabled = timerEnabled
-            )
+            CategorySelectionScreen(navController)
         }
-        
+        composable(Destinations.Settings.route) {
+            DifficultySettingsScreen(navController, settingsViewModel)
+        }
         composable(
             route = Destinations.Game.route,
             arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
-        ) { 
-            GameScreen(navController, quizViewModel) 
+        ) { backStackEntry ->
+            val categoryId = backStackEntry.arguments?.getString("categoryId") ?: "roman"
+            GameScreen(navController, repository, settingsManager, categoryId)
         }
-        
         composable(
             route = Destinations.Results.route,
             arguments = listOf(

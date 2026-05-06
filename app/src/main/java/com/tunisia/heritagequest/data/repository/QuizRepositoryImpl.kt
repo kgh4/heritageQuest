@@ -1,26 +1,16 @@
 package com.tunisia.heritagequest.data.repository
 
 import com.tunisia.heritagequest.data.datasource.MemoryQuizDataSource
-import com.tunisia.heritagequest.data.model.Difficulty
 import com.tunisia.heritagequest.data.model.Question
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
-class QuizRepositoryImpl(
-    private val dataSource: MemoryQuizDataSource
-) : QuizRepository {
-
-    override suspend fun getQuestions(categoryId: String, difficulty: Difficulty): List<Question> {
-        return if (categoryId == "roman") {
-            dataSource.getRomanQuestions(difficulty)
+class QuizRepositoryImpl : QuizRepository {
+    override fun getQuestions(categoryId: String): Flow<List<Question>> = flow {
+        if (categoryId == "roman") {
+            emit(MemoryQuizDataSource.romanQuestions)
         } else {
-            emptyList()
-        }
-    }
-
-    override suspend fun getQuestionCount(categoryId: String): Int {
-        return if (categoryId == "roman") {
-            dataSource.getRomanCount()
-        } else {
-            0
+            emit(emptyList())
         }
     }
 }

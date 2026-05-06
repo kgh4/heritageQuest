@@ -37,7 +37,7 @@ fun CategorySelectionScreen(navController: NavController) {
                     category = category,
                     onClick = {
                         if (category.isAvailable) {
-                            navController.navigate(Destinations.Game(category.id).passCategory(category.id))
+                            navController.navigate(Destinations.Game.createRoute(category.id))
                         }
                     }
                 )

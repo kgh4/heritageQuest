@@ -1,14 +1,15 @@
 package com.tunisia.heritagequest.data.model
 
-enum class Difficulty {
-    EASY, MEDIUM, HARD;
+enum class Difficulty(val points: Int) {
+    EASY(5),
+    MEDIUM(10),
+    HARD(15);
 
     companion object {
-        fun fromString(value: String): Difficulty = when(value) {
-            "EASY" -> EASY
-            "MEDIUM" -> MEDIUM
-            "HARD" -> HARD
-            else -> EASY
+        fun fromString(value: String): Difficulty = try {
+            valueOf(value)
+        } catch (e: Exception) {
+            EASY
         }
     }
 }

@@ -2,7 +2,10 @@ package com.tunisia.heritagequest.presentation.screens.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -14,55 +17,65 @@ fun DifficultySettingsScreen(
     navController: NavController,
     viewModel: SettingsViewModel
 ) {
-    val selectedDifficulty by viewModel.difficulty.collectAsState()
+    val difficulty by viewModel.difficulty.collectAsState()
     val timerEnabled by viewModel.timerEnabled.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text("Game Settings", style = MaterialTheme.typography.headlineMedium)
-
-        Text("Difficulty Level", style = MaterialTheme.typography.titleLarge)
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = selectedDifficulty == Difficulty.EASY,
-                onClick = { viewModel.setDifficulty(Difficulty.EASY) },
-                label = { Text("Easy (5 pts)") }
-            )
-            FilterChip(
-                selected = selectedDifficulty == Difficulty.MEDIUM,
-                onClick = { viewModel.setDifficulty(Difficulty.MEDIUM) },
-                label = { Text("Medium (10 pts)") }
-            )
-            FilterChip(
-                selected = selectedDifficulty == Difficulty.HARD,
-                onClick = { viewModel.setDifficulty(Difficulty.HARD) },
-                label = { Text("Hard (15 pts)") }
-            )
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("Settings") })
         }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Timer (15 seconds)")
-            Switch(
-                checked = timerEnabled,
-                onCheckedChange = { viewModel.setTimerEnabled(it) }
+            Text(
+                text = "Select Difficulty",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 16.dp)
             )
-        }
 
-        Spacer(modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Difficulty.values().forEach { diff ->
+                    FilterChip(
+                        selected = difficulty == diff,
+                        onClick = { viewModel.saveDifficulty(diff) },
+                        label = { Text(diff.name) }
+                    )
+                }
+            }
 
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Back to Menu")
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Timer (15 seconds)",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Switch(
+                    checked = timerEnabled,
+                    onCheckedChange = { viewModel.saveTimerEnabled(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Button(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.fillMaxWidth().height(56.dp)
+            ) {
+                Text("Save and Return")
+            }
         }
     }
 }

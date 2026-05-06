@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 data class QuizState(
@@ -20,126 +21,89 @@ data class QuizState(
     val score: Int = 0,
     val isAnswered: Boolean = false,
     val selectedAnswer: String? = null,
-    val timeLeft: Int = 15,
-    val isGameOver: Boolean = false,
+    val timeRemaining: Int = 15,
+    val isQuizComplete: Boolean = false,
     val isTimerEnabled: Boolean = true
 )
 
 class QuizViewModel(
     private val repository: QuizRepository,
     private val settingsManager: SettingsManager,
-    private val categoryId: String = "roman"
+    private val categoryId: String
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuizState())
     val uiState: StateFlow<QuizState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
-    private var currentDifficulty: Difficulty = Difficulty.EASY
-    private var timerEnabled: Boolean = true
 
     init {
-        viewModelScope.launch {
-            settingsManager.timerEnabled.collect { enabled ->
-                timerEnabled = enabled
-                _uiState.value = _uiState.value.copy(isTimerEnabled = enabled)
-            }
-        }
-
-        viewModelScope.launch {
-            settingsManager.difficulty.collect { difficulty ->
-                currentDifficulty = difficulty
-                loadQuestions()
-            }
-        }
+        startQuiz()
     }
 
-    fun startQuiz(difficulty: Difficulty, timerEnabled: Boolean) {
-        this.currentDifficulty = difficulty
-        this.timerEnabled = timerEnabled
-        _uiState.value = _uiState.value.copy(
-            isTimerEnabled = timerEnabled,
-            isGameOver = false,
-            score = 0,
-            currentQuestionIndex = 0,
-            isAnswered = false,
-            selectedAnswer = null
-        )
+    private fun startQuiz() {
         viewModelScope.launch {
-            loadQuestions()
-        }
-    }
-
-    private suspend fun loadQuestions() {
-        val questions = repository.getQuestions(categoryId, currentDifficulty)
-        if (questions.isNotEmpty()) {
-            _uiState.value = _uiState.value.copy(
-                questions = questions,
-                currentQuestionIndex = 0,
-                currentQuestion = questions[0],
-                score = 0,
-                isAnswered = false,
-                selectedAnswer = null,
-                timeLeft = if (timerEnabled) 15 else 0,
-                isGameOver = false
-            )
-            if (timerEnabled) {
-                startTimer()
+            val timerEnabled = settingsManager.timerEnabled.first()
+            val selectedDifficulty = settingsManager.difficulty.first()
+            
+            repository.getQuestions(categoryId).collect { allQuestions ->
+                // Filter questions based on selected difficulty if needed, 
+                // but the requirement says "answer 12 questions". 
+                // We'll use all 12 Roman questions as the set.
+                val questions = allQuestions
+                _uiState.value = QuizState(
+                    questions = questions,
+                    currentQuestion = questions.firstOrNull(),
+                    isTimerEnabled = timerEnabled
+                )
+                if (timerEnabled) startTimer()
             }
         }
     }
 
     private fun startTimer() {
         timerJob?.cancel()
-        if (!timerEnabled) return
-
+        _uiState.value = _uiState.value.copy(timeRemaining = 15)
         timerJob = viewModelScope.launch {
-            while (_uiState.value.timeLeft > 0 && !_uiState.value.isAnswered) {
+            while (_uiState.value.timeRemaining > 0) {
                 delay(1000L)
                 _uiState.value = _uiState.value.copy(
-                    timeLeft = _uiState.value.timeLeft - 1
+                    timeRemaining = _uiState.value.timeRemaining - 1
                 )
             }
-            if (_uiState.value.timeLeft == 0 && !_uiState.value.isAnswered) {
-                _uiState.value = _uiState.value.copy(
-                    isAnswered = true,
-                    selectedAnswer = ""
-                )
+            if (!_uiState.value.isAnswered) {
+                onAnswerSelected("") // Auto-submit wrong answer
             }
         }
     }
 
-    fun submitAnswer(answer: String) {
+    fun onAnswerSelected(answer: String) {
         if (_uiState.value.isAnswered) return
-
+        
         timerJob?.cancel()
-
         val isCorrect = answer == _uiState.value.currentQuestion?.correctAnswer
-        val pointsEarned = if (isCorrect) _uiState.value.currentQuestion?.points ?: 0 else 0
-
+        val points = if (isCorrect) _uiState.value.currentQuestion?.points ?: 0 else 0
+        
         _uiState.value = _uiState.value.copy(
             isAnswered = true,
             selectedAnswer = answer,
-            score = _uiState.value.score + pointsEarned
+            score = _uiState.value.score + points
         )
     }
 
     fun nextQuestion() {
         val nextIndex = _uiState.value.currentQuestionIndex + 1
-
         if (nextIndex < _uiState.value.questions.size) {
             _uiState.value = _uiState.value.copy(
                 currentQuestionIndex = nextIndex,
                 currentQuestion = _uiState.value.questions[nextIndex],
                 isAnswered = false,
                 selectedAnswer = null,
-                timeLeft = if (timerEnabled) 15 else 0
+                timeRemaining = 15
             )
-            if (timerEnabled) {
-                startTimer()
-            }
+            if (_uiState.value.isTimerEnabled) startTimer()
         } else {
-            _uiState.value = _uiState.value.copy(isGameOver = true)
+            _uiState.value = _uiState.value.copy(isQuizComplete = true)
         }
     }
 

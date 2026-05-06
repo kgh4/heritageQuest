@@ -2,7 +2,7 @@ package com.tunisia.heritagequest.presentation.navigation
 
 sealed class Destinations(val route: String) {
     object Splash : Destinations("splash")
-    object MainMenu : Destinations("mainMenu")
+    object MainMenu : Destinations("main_menu")
     object Category : Destinations("category")
     object Settings : Destinations("settings")
     object Game : Destinations("game/{categoryId}") {

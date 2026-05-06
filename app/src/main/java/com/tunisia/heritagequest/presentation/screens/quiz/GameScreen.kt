@@ -1,104 +1,173 @@
 package com.tunisia.heritagequest.presentation.screens.quiz
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.tunisia.heritagequest.data.local.SettingsManager
+import com.tunisia.heritagequest.data.repository.QuizRepository
 import com.tunisia.heritagequest.presentation.navigation.Destinations
+import com.tunisia.heritagequest.presentation.theme.CorrectGreen
+import com.tunisia.heritagequest.presentation.theme.WrongRed
 
 @Composable
-fun GameScreen(navController: NavController, viewModel: QuizViewModel) {
-    val state by viewModel.uiState.collectAsState()
+fun GameScreen(
+    navController: NavController,
+    repository: QuizRepository,
+    settingsManager: SettingsManager,
+    categoryId: String
+) {
+    val viewModel: QuizViewModel = remember { 
+        QuizViewModel(repository, settingsManager, categoryId) 
+    }
+    val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(state.isGameOver) {
-        if (state.isGameOver) {
-            navController.navigate(Destinations.Results.createRoute(state.score, state.questions.size)) {
-                popUpTo(Destinations.MainMenu.route)
+    LaunchedEffect(uiState.isQuizComplete) {
+        if (uiState.isQuizComplete) {
+            navController.navigate(
+                Destinations.Results.createRoute(uiState.score, viewModel.getTotalPoints())
+            ) {
+                popUpTo(Destinations.Game.route) { inclusive = true }
             }
         }
     }
 
-    if (state.questions.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-        return
-    }
-
-    val currentQuestion = state.questions[state.currentQuestionIndex]
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+    uiState.currentQuestion?.let { question ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Score: ${state.score}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("Q: ${state.currentQuestionIndex + 1}/${state.questions.size}", fontSize = 18.sp)
-        }
-
-        if (state.isTimerEnabled) {
-            Spacer(modifier = Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { state.timeLeft / 15f },
+            // Header: Score and Progress
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                color = if (state.timeLeft < 5) Color.Red else MaterialTheme.colorScheme.primary
-            )
-            Text("Time: ${state.timeLeft}s", color = if (state.timeLeft < 5) Color.Red else Color.Unspecified)
-        }
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Score: ${uiState.score}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Q: ${uiState.currentQuestionIndex + 1}/${uiState.questions.size}",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        Text(
-            text = currentQuestion.questionText,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.fillMaxWidth()
-        )
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(32.dp))
+            // Timer
+            if (uiState.isTimerEnabled) {
+                val timerColor = if (uiState.timeRemaining <= 5) Color.Red else MaterialTheme.colorScheme.onSurface
+                Text(
+                    text = "Time: ${uiState.timeRemaining}s",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = timerColor
+                )
+                LinearProgressIndicator(
+                    progress = uiState.timeRemaining / 15f,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    color = timerColor
+                )
+            }
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(currentQuestion.options) { option ->
-                val isSelected = state.selectedAnswer == option
-                val isCorrect = option == currentQuestion.correctAnswer
-                val isWrong = isSelected && !isCorrect
-                val showCorrect = state.selectedAnswer != null && isCorrect
+            Spacer(modifier = Modifier.height(16.dp))
 
-                Button(
-                    onClick = { if (state.selectedAnswer == null) viewModel.submitAnswer(option) },
-                    modifier = Modifier.height(100.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = when {
-                            showCorrect -> Color(0xFF4CAF50)
-                            isWrong -> Color(0xFFF44336)
-                            else -> MaterialTheme.colorScheme.secondaryContainer
-                        },
-                        contentColor = when {
-                            showCorrect || isWrong -> Color.White
-                            else -> MaterialTheme.colorScheme.onSecondaryContainer
-                        }
+            // Monument Name Box
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(12.dp)
                     ),
-                    enabled = state.selectedAnswer == null,
-                    shape = MaterialTheme.shapes.medium
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = question.monumentName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Question Text
+            Text(
+                text = question.questionText,
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Options Grid
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(question.options) { option ->
+                    val isCorrect = option == question.correctAnswer
+                    val isSelected = option == uiState.selectedAnswer
+                    
+                    val backgroundColor = when {
+                        uiState.isAnswered && isCorrect -> CorrectGreen
+                        uiState.isAnswered && isSelected && !isCorrect -> WrongRed
+                        else -> MaterialTheme.colorScheme.surfaceVariant
+                    }
+
+                    Card(
+                        onClick = { viewModel.onAnswerSelected(option) },
+                        enabled = !uiState.isAnswered,
+                        colors = CardDefaults.cardColors(containerColor = backgroundColor),
+                        modifier = Modifier.height(100.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = option,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Next Button
+            if (uiState.isAnswered) {
+                Button(
+                    onClick = { viewModel.nextQuestion() },
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) {
-                    Text(option, fontSize = 14.sp)
+                    Text(
+                        text = if (uiState.currentQuestionIndex == uiState.questions.size - 1) 
+                            "Finish Quiz" else "Next Question"
+                    )
                 }
             }
         }

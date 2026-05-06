@@ -9,14 +9,15 @@ import com.tunisia.heritagequest.data.model.Difficulty
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore by preferencesDataStore(name = "settings")
+private val Context.dataStore by preferencesDataStore(name = "settings_prefs")
 
 class SettingsManager(private val context: Context) {
-    private val DIFFICULTY_KEY = stringPreferencesKey("difficulty")
-    private val TIMER_ENABLED_KEY = booleanPreferencesKey("timer_enabled")
+    private val DIFFICULTY_KEY = stringPreferencesKey("difficulty_pref")
+    private val TIMER_ENABLED_KEY = booleanPreferencesKey("timer_enabled_pref")
 
     val difficulty: Flow<Difficulty> = context.dataStore.data.map { prefs ->
-        Difficulty.fromString(prefs[DIFFICULTY_KEY] ?: "EASY")
+        val diffName = prefs[DIFFICULTY_KEY] ?: Difficulty.EASY.name
+        Difficulty.fromString(diffName)
     }
 
     val timerEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
